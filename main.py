@@ -1,3 +1,4 @@
+import json
 import requests
 
 
@@ -68,6 +69,7 @@ if __name__ == '__main__':
         dog_urls = get_dog_image_urls(breed_name)
         if dog_urls:
             if create_yandex_folder(yandex_token, breed_name):
+                results_data = []
                 print("\nНачинаю загрузку файлов на Яндекс.Диск...")
                 for url in dog_urls:
                     file_name = url.split('/')[-1]
@@ -76,4 +78,13 @@ if __name__ == '__main__':
                     print(f"Загружаю {file_name}...")
                     upload_file_from_url(yandex_token, url, path_on_disk)
 
-                print("\nЗагрузка завершена!")
+                    results_data.append({
+                        'file_name': file_name,
+                        'yandex_disk_path': path_on_disk,
+                        'source_url': url
+                    })
+
+                with open('results.json', 'w', encoding='utf-8') as f:
+                    json.dump(results_data, f, ensure_ascii=False, indent=4)
+
+                print("\nЗагрузка завершена! Отчет сохранен в файл results.json.")
